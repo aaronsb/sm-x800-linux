@@ -8,7 +8,7 @@ maintainer="Aaron <aaronsb@gmail.com>"
 _flavor="postmarketos-qcom-sm8450"
 pkgname=linux-$_flavor
 pkgver=7.2
-pkgrel=43
+pkgrel=46
 pkgdesc="Mainline kernel for Qualcomm SM8450 (Waipio) devices"
 arch="aarch64"
 _carch="arm64"
@@ -42,6 +42,8 @@ source="
 	wacom-wez01.c
 	panel-samsung-s6tuum1.c
 	sc8280xp-mi2s-codec-fmt-sysclk.patch
+	drm-msm-reclaim.patch
+	drm-msm-a730-clocks.patch
 	sm8450-camss.patch
 	hi847-of.patch
 	camcc-sm8450-retain-ff.patch
@@ -155,6 +157,8 @@ e081f10b88cb67df2f9653a117c5fcc8a5b98d54ddf2a29217d573331b647b55d17fe7dad1a01d02
 3c8404133d5c56ac3275c21804be6095c722813810bc4b43bc36020fc440a59245a3618e7ce76f8c8ca794746b3e993237f8c113a06a5f056653fd9d0b9ffb80  wacom-wez01.c
 99ad67e5288c5fb6377a1677326109fab337f5f483defe32774fb61e3632a2f53d3f95e76233f86189dfce95b65dd2cff3de04709e72b9fbe3b4c44f2ea756d2  panel-samsung-s6tuum1.c
 b0c91048ac0b0fe02973910d1d55878a9d6cb1b3bd1499e7f7b0f1ef17a42ab068345a046c3186ecdabb08e93524f271023868287ba564be1e51581bddb48da7  sc8280xp-mi2s-codec-fmt-sysclk.patch
+a2ba930db7e223ff85210aed5c76fd643a78eee65cb3f8c11615d9efb56951eed8d7f53fa4b7185196e11686ff856000b0dd939c30d6d7e70002549b7463f14a  drm-msm-reclaim.patch
+89ff2cb90fe7ef4f58687cd8deea124c2d31b9f9113c8b01e71a0d67b2f59fef5b6f11eea1a085ced2c7d5c689040cbc37f4b47635deb59406fa2cd30dc86431  drm-msm-a730-clocks.patch
 b5f29fe42d4c910d59052e350b54583466f4988e0bbe5ac35135d20d952fc9e07c0cd5a5fc02bb30463d9287f7529d1beccaeff0e067fc33bbeadcca911987f1  sm8450-camss.patch
 222628f89724b98ab1c3f9f9c8cf99989d38c13c9e53d98f893233be6b7c2391b44d67a0d66d39e7ba14532c01aba34276750301a980b175d2fc1d03a649439f  hi847-of.patch
 76502902502fb3d40e1d74ba4adb64a907f537dbad4f981d78d65ff7cd5256b27b68ad36c101783f88a02a29ef0b76cb74234f82fc90e529da36feec7010fff6  camcc-sm8450-retain-ff.patch

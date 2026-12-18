@@ -118,6 +118,20 @@ Adreno, installed onto the minimal image with one command
 
 ![Plasma 6 lock screen](media/plasma-lockscreen.png)
 
+## Adreno 730 and long-running desktops
+
+The kernel package carries the MSM GEM reclaim and A730 TP0 clock
+gating fixes. The desktop also uses Alpine's `mesa-dri-gallium`. On
+Mesa 26.3.2, Freedreno can retain one autotune result per draw batch
+because the GPU never writes the completion fence.
+
+To rebuild Alpine's Mesa 26.3.2 with the
+[fence fix](../tools/mesa-freedreno-autotune-fence.patch), copy the patch
+into `aports/main/mesa/`, add its filename to `source` in `APKBUILD`,
+increment `pkgrel`, then run `abuild checksum && abuild -r` there.
+Use the rebuilt Gallium package with its matching Mesa packages.
+Drop the patch once Freedreno writes the fence upstream.
+
 ## Postscript: idle blanking without DPMS (device r26)
 
 The console-only image leaves a login banner on an AMOLED for hours. On

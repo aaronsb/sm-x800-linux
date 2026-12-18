@@ -1,0 +1,61 @@
+freedreno/a6xx: write the autotune completion fence on A7xx and A8xx
+
+Mesa 26.3.2 maps FD_CACHE_CLEAN to an event without a memory write
+on A7xx and A8xx. Pending autotune results then accumulate for the
+lifetime of the context. Use CACHE_FLUSH_TS for the fence and leave
+ordinary cache cleans unchanged.
+
+Fixes: 1f41d5905950 ("freedreno/a6xx: Refactor CP_EVENT_WRITE emit")
+Independently-found-by: Joonhoe Kim
+Link: https://github.com/joonhoekim/mesa-a8xx/blob/b109742c959299983fbe147bc811084907154549/patches/0003-freedreno-a6xx-actually-write-the-autotune-fence-on-.patch
+Generated-by: LLM
+
+diff --git a/src/freedreno/common/freedreno_gpu_event.h b/src/freedreno/common/freedreno_gpu_event.h
+index b71eb5f..ef02061 100644
+--- a/src/freedreno/common/freedreno_gpu_event.h
++++ b/src/freedreno/common/freedreno_gpu_event.h
+@@ -35,6 +35,7 @@ enum fd_gpu_event : uint32_t {
+     FD_FLUSH_SO_1,
+     FD_FLUSH_SO_2,
+     FD_FLUSH_SO_3,
++    FD_CACHE_FLUSH_TS,
+     FD_CACHE_CLEAN,
+     FD_CACHE_INVALIDATE,
+     FD_CCU_INVALIDATE_DEPTH,
+@@ -80,6 +81,7 @@ constexpr inline struct fd_gpu_event_info fd_gpu_events<chip_range(CHIP == A6XX)
+     {FLUSH_SO_1, false},              /* FD_FLUSH_SO_1 */
+     {FLUSH_SO_2, false},              /* FD_FLUSH_SO_2 */
+     {FLUSH_SO_3, false},              /* FD_FLUSH_SO_3 */
++    {CACHE_FLUSH_TS, true},           /* FD_CACHE_FLUSH_TS */
+     {CACHE_FLUSH_TS, true},           /* FD_CACHE_CLEAN */
+     {CACHE_INVALIDATE, false},        /* FD_CACHE_INVALIDATE */
+     {PC_CCU_INVALIDATE_DEPTH, false}, /* FD_CCU_INVALIDATE_DEPTH */
+@@ -112,6 +114,7 @@ constexpr inline struct fd_gpu_event_info fd_gpu_events<chip_range(CHIP == A7XX)
+     {FLUSH_SO_1, false},              /* FD_FLUSH_SO_1 */
+     {FLUSH_SO_2, false},              /* FD_FLUSH_SO_2 */
+     {FLUSH_SO_3, false},              /* FD_FLUSH_SO_3 */
++    {CACHE_FLUSH_TS, true},           /* FD_CACHE_FLUSH_TS */
+     {CACHE_CLEAN, false},             /* FD_CACHE_CLEAN */
+     {CACHE_INVALIDATE7, false},       /* FD_CACHE_INVALIDATE */
+     {CCU_INVALIDATE_DEPTH, false},    /* FD_CCU_INVALIDATE_DEPTH */
+@@ -146,6 +149,7 @@ constexpr inline struct fd_gpu_event_info fd_gpu_events<chip_range(CHIP >= A8XX)
+     {FLUSH_SO_1, false},              /* FD_FLUSH_SO_1 */
+     {FLUSH_SO_2, false},              /* FD_FLUSH_SO_2 */
+     {FLUSH_SO_3, false},              /* FD_FLUSH_SO_3 */
++    {CACHE_FLUSH_TS, true},           /* FD_CACHE_FLUSH_TS */
+     {CACHE_CLEAN, false},             /* FD_CACHE_CLEAN */
+     {CACHE_INVALIDATE7, false},       /* FD_CACHE_INVALIDATE */
+     {CCU_INVALIDATE_DEPTH, false},    /* FD_CCU_INVALIDATE_DEPTH */
+diff --git a/src/gallium/drivers/freedreno/a6xx/fd6_emit.h b/src/gallium/drivers/freedreno/a6xx/fd6_emit.h
+index 52eaf13..1847396 100644
+--- a/src/gallium/drivers/freedreno/a6xx/fd6_emit.h
++++ b/src/gallium/drivers/freedreno/a6xx/fd6_emit.h
+@@ -265,7 +265,7 @@ template <chip CHIP>
+ static inline void
+ fd6_fence_write(fd_cs &cs, uint32_t val, struct fd_bo *bo, uint32_t offset)
+ {
+-   __event_write<CHIP>(cs, FD_CACHE_CLEAN, EV_WRITE_USER_32B, EV_DST_RAM, val, bo, offset);
++   __event_write<CHIP>(cs, FD_CACHE_FLUSH_TS, EV_WRITE_USER_32B, EV_DST_RAM, val, bo, offset);
+ }
+ 
+ template <chip CHIP>
